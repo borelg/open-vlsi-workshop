@@ -191,3 +191,17 @@ Inside this container (no workshop CLI, no display):
 - Keep `opencode` SDK alongside `vlsi`.
 - System-wide PDK root under `/usr/local/share/pdk` (upstream convention).
 - Xvfb installed for headless verification only, not as a user-facing fallback.
+
+## Rulings after builder check (squad-lead calls)
+
+1. **PDK fetch failure policy:** primary path stays volare prebuilt (pinned).
+   If the prebuilt fetch fails, `setup-base` automatically falls back to the
+   upstream `open_pdks` source build (sky130A only) and logs which path ran.
+   Path A's minutes-to-launch promise holds for the normal case; the fallback
+   trades time for robustness. Note: efabless is defunct; volare upstream moved
+   to chipfoundry/volare — implementer must verify the download path
+   end-to-end and pin/install accordingly.
+2. **Distro versions vs clean demo:** Path A holds. If an apt version blocks a
+   clean `check`, prefer fixing demo/PDK setup files; exception-building a
+   single tool from source is the last resort and must be documented in the
+   README with the reason. No silent relaxation of the clean-check goal.
