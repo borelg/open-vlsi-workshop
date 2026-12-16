@@ -20,7 +20,16 @@ if [ "${#missing[@]}" -gt 0 ]; then
   exit 1
 fi
 
+pdk_root=${PDK_ROOT:-/usr/local/share/pdk}
+if [ ! -d "$pdk_root/sky130A" ]; then
+  echo "missing PDK: $pdk_root/sky130A (run setup-base)" >&2
+  if command -v workshopctl >/dev/null 2>&1; then
+    workshopctl set-health error "missing PDK: $pdk_root/sky130A" || true
+  fi
+  exit 1
+fi
+
 if command -v workshopctl >/dev/null 2>&1; then
   workshopctl set-health okay || true
 fi
-echo "all tools present: magic xschem ngspice netgen gaw"
+echo "all tools present: magic xschem ngspice netgen gaw; PDK sky130A present"

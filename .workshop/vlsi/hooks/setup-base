@@ -48,4 +48,59 @@ export PDK_ROOT=/usr/local/share/pdk
 export PDK=sky130A
 EOF
 
+# Sky130 PDK: volare 0.20.6 from PyPI, verified end-to-end 2026-12-16 (the
+# efabless/volare GitHub repo redirects to chipfoundry/volare; downloads work).
+# Pinned sky130 build 0fe599b2 (stable release 2024-08-17); analog libs only.
+VOLARE_PIN=0.20.6
+SKY130_PIN=0fe599b2afb6708d281543108caf8310912f54af
+VOLARE_VENV=/opt/volare-venv
+PDK_ROOT=${PDK_ROOT:-/usr/local/share/pdk}
+mkdir -p "$PDK_ROOT"
+
+min_free_gb=${VLSI_MIN_FREE_GB:-8}
+free_gb=$(df -BG --output=avail "$PDK_ROOT" | tail -n 1 | tr -dc '0-9')
+if [ "$free_gb" -lt "$min_free_gb" ]; then
+  echo "PDK: only ${free_gb} GB free on the $PDK_ROOT filesystem, need >= ${min_free_gb} GB" >&2
+  exit 1
+fi
+
+if [ -d "$PDK_ROOT/sky130A" ] && [ -z "${VLSI_VOLARE_BIN:-}" ]; then
+  echo "PDK: $PDK_ROOT/sky130A already present, skipping fetch"
+else
+  volare_bin=${VLSI_VOLARE_BIN:-}
+  if [ -z "$volare_bin" ]; then
+    if [ ! -x "$VOLARE_VENV/bin/volare" ]; then
+      python3 -m venv "$VOLARE_VENV"
+      "$VOLARE_VENV/bin/pip" install "volare==$VOLARE_PIN"
+    fi
+    volare_bin="$VOLARE_VENV/bin/volare"
+  fi
+  if "$volare_bin" enable "$SKY130_PIN" --pdk sky130 --pdk-root "$PDK_ROOT" \
+      -l sky130_fd_pr -l sky130_fd_io && [ -d "$PDK_ROOT/sky130A" ]; then
+    echo "PDK: prebuilt sky130 $SKY130_PIN enabled via volare"
+  else
+    echo "PDK: prebuilt fetch failed, falling back to source build"
+    if [ -n "${VLSI_VOLARE_BIN:-}" ]; then
+      exit 1
+    fi
+    # Production fallback: open_pdks source build (upstream recipe, sky130A only).
+    OPEN_PDKS_REF=98fca4694cf827e3932608e00a84bf1acae2de95
+    OPEN_PDKS_SRC=/usr/local/src/open_pdks
+    if [ -d "$OPEN_PDKS_SRC/.git" ]; then
+      git -C "$OPEN_PDKS_SRC" fetch origin
+    else
+      rm -rf "$OPEN_PDKS_SRC"
+      git clone https://github.com/RTimothyEdwards/open_pdks "$OPEN_PDKS_SRC"
+    fi
+    git -C "$OPEN_PDKS_SRC" checkout --detach "$OPEN_PDKS_REF"
+    (
+      cd "$OPEN_PDKS_SRC"
+      ./configure --enable-sky130-pdk --prefix=/usr/local
+      make -j"$(nproc)"
+      make install
+    )
+    echo "PDK: sky130A installed from open_pdks source $OPEN_PDKS_REF"
+  fi
+fi
+
 echo "setup-base: core tools ready"
