@@ -205,3 +205,9 @@ Inside this container (no workshop CLI, no display):
    clean `check`, prefer fixing demo/PDK setup files; exception-building a
    single tool from source is the last resort and must be documented in the
    README with the reason. No silent relaxation of the clean-check goal.
+
+## User decisions after builder check
+
+- **WSL: best-effort.** Primary target is Ubuntu desktop users. WSL gets a
+  README caveat (known upstream desktop-passthrough bug, microsoft/WSL#12436);
+  no workarounds or noVNC fallback pulled into scope. Approved 2026-12-16.
