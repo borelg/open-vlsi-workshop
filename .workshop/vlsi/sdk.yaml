@@ -1,0 +1,4 @@
+name: vlsi
+plugs:
+  desktop:
+    interface: desktop
