@@ -154,7 +154,7 @@ schematic netlist against itself — and record the gap honestly.
 ```
 git clone <repo> && cd open-vlsi-workshop
 workshop launch
-workshop connect open-vlsi-workshop/vlsi:desktop   # one-time GUI grant
+workshop connect open-vlsi-workshop/project-vlsi:desktop   # one-time GUI grant
 workshop shell
   xschem demo/schematics/inv_tb.sch &              # window on host desktop
   magic demo/layout/inv.mag &
@@ -211,3 +211,9 @@ Inside this container (no workshop CLI, no display):
 - **WSL: best-effort.** Primary target is Ubuntu desktop users. WSL gets a
   README caveat (known upstream desktop-passthrough bug, microsoft/WSL#12436);
   no workarounds or noVNC fallback pulled into scope. Approved 2026-12-16.
+
+## Errata (post-approval, schema-verified)
+
+- Local SDK must be referenced as `project-vlsi` in workshop.yaml (Workshop docs: `project-<NAME>` resolves `.workshop/<NAME>/`; bare names resolve to the Store). Connect command updated accordingly.
+- Disk guard default lowered 15→8 GB: this container's root fs has 12 GB free; prebuilt Sky130 needs ~4 GB.
+- apt `netgen-lvs` ships `/usr/bin/netgen-lvs`; hook symlinks `/usr/local/bin/netgen`.

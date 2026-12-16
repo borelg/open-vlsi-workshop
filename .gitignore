@@ -1,3 +1,5 @@
 vlsi-installer/
 .research-tmp/
 *.log
+.opencode/
+.workshop.lock
