@@ -16,12 +16,12 @@ GAW_SRC=/usr/local/src/xschem-gaw
 GAW_PIN_MARKER="$GAW_SRC/.workshop-gaw-pin"
 
 export DEBIAN_FRONTEND=noninteractive
-apt-get update
-apt-get install -y magic xschem ngspice netgen-lvs git build-essential libgtk-3-dev xterm python3-venv xvfb x11-apps
+apt-get -o DPkg::Lock::Timeout=60 update
+apt-get -o DPkg::Lock::Timeout=60 install -y magic xschem ngspice netgen-lvs git build-essential libgtk-3-dev xterm python3-venv xvfb x11-apps
 
 # Ubuntu ships the netgen binary as netgen-lvs; expose the expected name.
 if [ ! -e /usr/local/bin/netgen ] && command -v netgen-lvs >/dev/null 2>&1; then
-  ln -s "$(command -v netgen-lvs)" /usr/local/bin/netgen
+  ln -sfn "$(command -v netgen-lvs)" /usr/local/bin/netgen
 fi
 
 if [ -x /usr/local/bin/gaw ] && [ -f "$GAW_PIN_MARKER" ] && [ "$(cat "$GAW_PIN_MARKER")" = "$GAW_REF" ]; then
@@ -30,6 +30,7 @@ else
   if [ -d "$GAW_SRC/.git" ]; then
     git -C "$GAW_SRC" fetch origin
   else
+    rm -rf "$GAW_SRC"
     git clone https://github.com/StefanSchippers/xschem-gaw "$GAW_SRC"
   fi
   git -C "$GAW_SRC" checkout --detach "$GAW_REF"

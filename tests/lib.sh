@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Shared test helpers: check "<desc>" <cmd...> and finish.
 
+if [ -f /etc/profile.d/vlsi.sh ]; then
+  . /etc/profile.d/vlsi.sh
+fi
+
 TESTS_RUN=0
 TESTS_FAILED=0
 
