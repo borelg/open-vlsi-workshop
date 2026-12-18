@@ -1,0 +1,11 @@
+# Demo xschem setup: the Sky130 PDK rc plus this project's schematics.
+# xschem reads ./xschemrc, so run the GUI from demo/:
+#   cd demo && xschem schematics/inv_tb.sch
+if { ![info exists env(PDK_ROOT)] || $env(PDK_ROOT) eq {} } {
+  set env(PDK_ROOT) /usr/local/share/pdk
+}
+if { ![info exists env(PDK)] || $env(PDK) eq {} } {
+  set env(PDK) sky130A
+}
+source $env(PDK_ROOT)/$env(PDK)/libs.tech/xschem/xschemrc
+append XSCHEM_LIBRARY_PATH :[file dirname [file normalize [info script]]]/schematics
