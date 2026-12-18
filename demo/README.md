@@ -65,10 +65,12 @@ workshop run -- check
 After `workshop connect open-vlsi-workshop/vlsi:desktop` (once), in `workshop shell`:
 
 ```bash
-cd demo
-xschem schematics/inv_tb.sch &      # double-click x1 to descend into the inverter
+cd demo                             # on its own line (see the main README)
+xschem -b schematics/inv_tb.sch &   # select x1 and press e to descend, Ctrl+e to go back
 magic -rcfile $PDK_ROOT/sky130A/libs.tech/magic/sky130A.magicrc layout/inv.mag &
 ```
+
+In Magic, press `x` over a transistor to expand its cell.
 
 The supported way to simulate is `workshop run -- sim`. Xschem's own Simulate
 button has not been verified with this setup.

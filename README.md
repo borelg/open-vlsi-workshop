@@ -41,13 +41,19 @@ Then work inside the workshop:
 
 ```bash
 workshop shell
-cd demo && xschem schematics/inv_tb.sch &                                   # schematic
+cd demo                                                                     # run the GUIs from here
+xschem -b schematics/inv_tb.sch &                                           # schematic
 magic -rcfile $PDK_ROOT/sky130A/libs.tech/magic/sky130A.magicrc layout/inv.mag &   # layout
 gaw &                                                                       # waveforms
 ```
 
-Start Xschem from `demo/`: it reads `demo/xschemrc`, which loads the Sky130
-symbols and the demo's own symbols.
+- Run `cd demo` on its own line, not as `cd demo && xschem ... &`: the `&`
+  backgrounds the whole line, so your shell would stay in `/project`, Magic
+  would not find `layout/inv.mag` and would open an empty cell.
+- Xschem reads `./xschemrc`, so start it from `demo/`. `demo/xschemrc` loads
+  the Sky130 symbols and the demo's own symbols.
+- `-b` detaches Xschem from the terminal. Without it, a backgrounded Xschem
+  is suspended (`Stopped`) because it tries to read console input.
 
 ## Actions
 
