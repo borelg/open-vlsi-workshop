@@ -18,3 +18,5 @@ actions:
     done
     if [ "$rc" -eq 0 ]; then echo "CHECK PASS"; else echo "CHECK FAIL"; fi
     exit "$rc"
+  doctor: |
+    bash scripts/doctor.sh "$@"
