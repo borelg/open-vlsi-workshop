@@ -8,3 +8,13 @@ actions:
     bash demo/scripts/sim.sh "$@"
   drc: |
     bash demo/scripts/drc.sh "$@"
+  lvs: |
+    bash demo/scripts/lvs.sh "$@"
+  check: |
+    rc=0
+    for step in drc lvs sim; do
+      echo "== $step"
+      bash "demo/scripts/$step.sh" || rc=1
+    done
+    if [ "$rc" -eq 0 ]; then echo "CHECK PASS"; else echo "CHECK FAIL"; fi
+    exit "$rc"
