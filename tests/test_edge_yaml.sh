@@ -16,12 +16,12 @@ doc = yaml.safe_load(open('workshop.yaml'))
 jsonschema.validate(doc, schema)
 EOF
 
-check "workshop.yaml keeps opencode and adds project-vlsi" \
+check "workshop.yaml declares only the project-vlsi SDK" \
   python3 - <<'EOF'
 import yaml
 doc = yaml.safe_load(open('workshop.yaml'))
 names = [s['name'] for s in doc['sdks']]
-assert names == ['opencode', 'project-vlsi'], names
+assert names == ['project-vlsi'], names
 assert doc['name'] == 'open-vlsi-workshop'
 assert doc['base'] == 'ubuntu@24.04'
 EOF

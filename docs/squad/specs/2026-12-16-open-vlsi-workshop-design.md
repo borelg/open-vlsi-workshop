@@ -188,7 +188,7 @@ Inside this container (no workshop CLI, no display):
 
 - Git-init `/project` as the deliverable repo; gitignore the upstream clone
   and research temp dir.
-- Keep `opencode` SDK alongside `vlsi`.
+- Keep `opencode` SDK alongside `vlsi`. *(Reversed 2026-12-18 by the user: removed for the public release; the definition ships only `project-vlsi`.)*
 - System-wide PDK root under `/usr/local/share/pdk` (upstream convention).
 - Xvfb installed for headless verification only, not as a user-facing fallback.
 
@@ -255,3 +255,11 @@ using a fresh workshop launched from a clean clone of `main`:
   `inv.mag` as a host window.
 - Still unverified: Xschem's GUI Simulate button (README points users to
   `workshop run -- sim`); WSL.
+
+## Release decisions (2026-12-18, user)
+
+- `opencode` SDK removed from `workshop.yaml`: public users get only the VLSI SDK
+  and no host mount of an opencode config.
+- License: GPL-3.0, matching the upstream installer. Apache-2.0 PDK-derived demo
+  parts (inverter schematic adapted from `not.sch`, generated device cells) keep
+  their attribution in `demo/README.md`.

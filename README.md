@@ -98,3 +98,9 @@ Docker makes you work around it at each step.
 
 Based on [borelg/Open-Source-VLSI-Toolchain-Installer](https://github.com/borelg/Open-Source-VLSI-Toolchain-Installer).
 The test suite runs inside the workshop with `bash tests/run_all.sh`.
+
+## License
+
+[GPL-3.0](LICENSE), like the installer it grew out of. The demo's device cells come from
+the Sky130 PDK generators and its inverter is adapted from the PDK's Xschem examples;
+those parts stay under their original Apache-2.0 terms (see [demo/README.md](demo/README.md)).

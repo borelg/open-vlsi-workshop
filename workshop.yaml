@@ -1,7 +1,6 @@
 name: open-vlsi-workshop
 base: ubuntu@24.04
 sdks:
-  - name: opencode
   - name: project-vlsi
 actions:
   sim: |
