@@ -214,7 +214,7 @@ Inside this container (no workshop CLI, no display):
 
 ## Errata (post-approval, schema-verified)
 
-- Local SDK must be referenced as `project-vlsi` in workshop.yaml (Workshop docs: `project-<NAME>` resolves `.workshop/<NAME>/`; bare names resolve to the Store). Connect command updated accordingly.
+- Local SDK must be referenced as `project-vlsi` in workshop.yaml (Workshop docs: `project-<NAME>` resolves `.workshop/<NAME>/`; bare names resolve to the Store). Correction (live, 2026-12-18): the SDK still registers as `vlsi`, so the connect target is `open-vlsi-workshop/vlsi:desktop`.
 - Disk guard default lowered 15→8 GB: this container's root fs has 12 GB free; prebuilt Sky130 needs ~4 GB.
 - apt `netgen-lvs` ships `/usr/bin/netgen-lvs`; hook symlinks `/usr/local/bin/netgen`.
 
@@ -234,3 +234,24 @@ using a fresh workshop launched from a clean clone of `main`:
 - `workshop run -- sim` (Task 3): SIM PASS.
 - `tests/test_edge_yaml.sh` needs the gitignored `.research-tmp/` schema files,
   so it fails in a clean clone; passes when they are present.
+
+### Tasks 4–6 (2026-12-18)
+
+- **Deviation from Path A — Magic is built from source.** Noble's apt
+  `magic` 8.3.105 cannot load the pinned sky130A techfile ("Magic version
+  8.3.411 is required"), so DRC/LVS were impossible with it. `setup-base` now
+  removes the apt package and builds Magic 8.3.489 (`50f44d50`, Aug 2024, the
+  PDK build's era) from source, pinned with a marker like GAW (~2 min).
+  Netgen 1.5.133 from apt works with the PDK setup and stays on apt.
+- `workshop refresh` with the new hook: OK (5m29s); apt magic removed,
+  8.3.489 built, re-run over existing state clean; desktop connection kept.
+- `workshop run -- check`: DRC PASS (0 violations, `drc(full)`; flattened
+  cross-check also 0), LVS PASS (`Circuits match uniquely.`), SIM PASS.
+  Negative controls in the suite: a planted metal1 sliver fails DRC, a
+  planted in/out short fails LVS.
+- `workshop run -- doctor`: DOCTOR OK with display detected.
+- Full suite inside the workshop: 92 tests, 0 failed.
+- GAW window confirmed by the user on the host; Magic 8.3.489 opens
+  `inv.mag` as a host window.
+- Still unverified: Xschem's GUI Simulate button (README points users to
+  `workshop run -- sim`); WSL.
