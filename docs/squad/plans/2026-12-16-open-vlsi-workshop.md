@@ -124,10 +124,10 @@
 - Modify: `workshop.yaml` (action `doctor`)
 
 **Interfaces:**
-- Consumes: all prior artifacts; exact connect command `workshop connect open-vlsi-workshop/project-vlsi:desktop`.
+- Consumes: all prior artifacts; exact connect command `workshop connect open-vlsi-workshop/vlsi:desktop`.
 - Produces: `scripts/doctor.sh` — prints tool versions, PDK status, display status; exit 0 iff tools+PDK healthy (display is informational: `WARN` + connect hint when `$DISPLAY` and `$WAYLAND_DISPLAY` unset); action `doctor: bash scripts/doctor.sh "$@"`.
 
-- [ ] **Step 1: Write failing test.** `tests/test_doctor.sh`: `check "doctor healthy headless" env -u DISPLAY -u WAYLAND_DISPLAY bash scripts/doctor.sh`; `check "doctor warns + hint" bash -c 'env -u DISPLAY -u WAYLAND_DISPLAY bash scripts/doctor.sh | grep -q "workshop connect open-vlsi-workshop/project-vlsi:desktop"'`; `check "README journey" bash -c 'grep -q "workshop launch" README.md && grep -q "workshop connect" README.md && grep -q "workshop run -- check" README.md'`; `check "WSL caveat" grep -qi wsl README.md`.
+- [ ] **Step 1: Write failing test.** `tests/test_doctor.sh`: `check "doctor healthy headless" env -u DISPLAY -u WAYLAND_DISPLAY bash scripts/doctor.sh`; `check "doctor warns + hint" bash -c 'env -u DISPLAY -u WAYLAND_DISPLAY bash scripts/doctor.sh | grep -q "workshop connect open-vlsi-workshop/vlsi:desktop"'`; `check "README journey" bash -c 'grep -q "workshop launch" README.md && grep -q "workshop connect" README.md && grep -q "workshop run -- check" README.md'`; `check "WSL caveat" grep -qi wsl README.md`.
 - [ ] **Step 2: Run, verify fail.** → FAIL.
 - [ ] **Step 3: Implement.** doctor.sh per interface. Root README: what this is, the user journey from the spec (clone → launch → connect → shell → xschem/magic → run -- check/doctor), WSL best-effort caveat citing microsoft/WSL#12436, note that GUI passthrough needs a host display. demo/README: walkthrough sim → DRC → LVS with the exact commands and what each verifies.
 - [ ] **Step 4: Run, verify pass.** `bash tests/run_all.sh` → PASS.

@@ -154,7 +154,7 @@ schematic netlist against itself — and record the gap honestly.
 ```
 git clone <repo> && cd open-vlsi-workshop
 workshop launch
-workshop connect open-vlsi-workshop/project-vlsi:desktop   # one-time GUI grant
+workshop connect open-vlsi-workshop/vlsi:desktop   # one-time GUI grant
 workshop shell
   xschem demo/schematics/inv_tb.sch &              # window on host desktop
   magic demo/layout/inv.mag &
@@ -217,3 +217,20 @@ Inside this container (no workshop CLI, no display):
 - Local SDK must be referenced as `project-vlsi` in workshop.yaml (Workshop docs: `project-<NAME>` resolves `.workshop/<NAME>/`; bare names resolve to the Store). Connect command updated accordingly.
 - Disk guard default lowered 15→8 GB: this container's root fs has 12 GB free; prebuilt Sky130 needs ~4 GB.
 - apt `netgen-lvs` ships `/usr/bin/netgen-lvs`; hook symlinks `/usr/local/bin/netgen`.
+
+## Live verification on a real host (2026-12-18)
+
+Run against Workshop 0.9.11 on an Ubuntu 26.04 host with a Wayland session,
+using a fresh workshop launched from a clean clone of `main`:
+
+- `workshop launch` from scratch: OK (5m23s); setup-base + check-health pass,
+  volare prebuilt sky130 path taken.
+- Desktop plug: the connect target is `open-vlsi-workshop/vlsi:desktop` (the
+  SDK registers as `vlsi`, not `project-vlsi`; the old command fails with
+  "SDK has no plug named desktop"). After connecting, `$DISPLAY`,
+  `$WAYLAND_DISPLAY` and both sockets appear inside the workshop.
+- Xschem and Magic windows mapped on the host display; GAW process started
+  (GTK, likely a native Wayland window, not visible in the X11 tree).
+- `workshop run -- sim` (Task 3): SIM PASS.
+- `tests/test_edge_yaml.sh` needs the gitignored `.research-tmp/` schema files,
+  so it fails in a clean clone; passes when they are present.
