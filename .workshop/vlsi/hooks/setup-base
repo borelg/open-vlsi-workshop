@@ -17,7 +17,36 @@ GAW_PIN_MARKER="$GAW_SRC/.workshop-gaw-pin"
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get -o DPkg::Lock::Timeout=60 update
-apt-get -o DPkg::Lock::Timeout=60 install -y magic xschem ngspice netgen-lvs git build-essential libgtk-3-dev xterm python3-venv xvfb x11-apps
+apt-get -o DPkg::Lock::Timeout=60 install -y xschem ngspice netgen-lvs git build-essential libgtk-3-dev xterm python3-venv xvfb x11-apps \
+  m4 tcsh csh libx11-dev tcl-dev tk-dev libcairo2-dev mesa-common-dev libglu1-mesa-dev libncurses-dev
+
+# Magic: noble's apt package (8.3.105) is too old for the pinned sky130A
+# techfile (needs >= 8.3.411), so build a pinned release from source.
+# Tag 8.3.489 (Aug 2024) matches the PDK build's era.
+MAGIC_REF=50f44d50df072f513f254814bad1b18cea785622
+MAGIC_SRC=/usr/local/src/magic
+MAGIC_PIN_MARKER="$MAGIC_SRC/.workshop-magic-pin"
+if dpkg -s magic >/dev/null 2>&1; then
+  apt-get -o DPkg::Lock::Timeout=60 remove -y magic
+fi
+if [ -x /usr/local/bin/magic ] && [ -f "$MAGIC_PIN_MARKER" ] && [ "$(cat "$MAGIC_PIN_MARKER")" = "$MAGIC_REF" ]; then
+  echo "Magic: pin $MAGIC_REF already installed, skipping rebuild"
+else
+  if [ -d "$MAGIC_SRC/.git" ]; then
+    git -C "$MAGIC_SRC" fetch origin
+  else
+    rm -rf "$MAGIC_SRC"
+    git clone https://github.com/RTimothyEdwards/magic "$MAGIC_SRC"
+  fi
+  git -C "$MAGIC_SRC" checkout --detach "$MAGIC_REF"
+  (
+    cd "$MAGIC_SRC"
+    ./configure --prefix=/usr/local --enable-cairo-offscreen
+    make -j"$(nproc)"
+    make install
+  )
+  printf '%s\n' "$MAGIC_REF" > "$MAGIC_PIN_MARKER"
+fi
 
 # Ubuntu ships the netgen binary as netgen-lvs; expose the expected name.
 if [ ! -e /usr/local/bin/netgen ] && command -v netgen-lvs >/dev/null 2>&1; then

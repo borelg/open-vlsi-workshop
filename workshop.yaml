@@ -6,3 +6,5 @@ sdks:
 actions:
   sim: |
     bash demo/scripts/sim.sh "$@"
+  drc: |
+    bash demo/scripts/drc.sh "$@"

@@ -1,0 +1,42 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1797625819
+<< checkpaint >>
+rect -1480 1813 1480 2250
+rect -1480 -1313 1629 1813
+rect -1480 -1650 1480 -1313
+<< locali >>
+rect -150 583 -55 617
+rect -150 -17 -55 17
+<< metal1 >>
+rect -220 930 220 990
+rect -130 684 -84 930
+rect -29 725 29 783
+rect -130 516 -21 684
+rect 21 516 146 684
+rect -29 74 29 475
+rect 100 42 146 516
+rect -130 -42 -21 42
+rect 21 -42 146 42
+rect -130 -330 -84 -42
+rect -29 -132 29 -74
+rect -220 -390 220 -330
+use sky130_fd_pr__nfet_01v8_CKEDMB  xn
+timestamp 1797625819
+transform 1 0 0 0 1 0
+box -211 -252 211 252
+use sky130_fd_pr__pfet_01v8_XM5RRH  xp
+timestamp 1797625819
+transform 1 0 0 0 1 600
+box -211 -303 211 303
+<< labels >>
+rlabel metal1 -29 260 29 290 0 in
+port 1 nsew
+rlabel metal1 100 260 146 290 0 out
+port 2 nsew
+rlabel metal1 -220 930 220 990 0 vdd
+port 3 nsew
+rlabel metal1 -220 -390 220 -330 0 gnd
+port 4 nsew
+<< end >>
